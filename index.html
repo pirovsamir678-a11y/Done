@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>InterestLang · Kira &amp; Griffith 500+</title>
+  <style>
+    :root {
+      --bg: #07080d;
+      --panel: rgba(16, 19, 29, 0.92);
+      --panel-2: rgba(24, 28, 42, 0.96);
+      --text: #f4f4f6;
+      --muted: #9aa0b4;
+      --accent: #e2e8f0;
+      --accent-2: #991b1b;
+      --gold: #cbd5e1;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(255, 255, 255, 0.14);
+      --tap: 48px;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(153, 27, 27, 0.25), transparent 48%),
+                 radial-gradient(circle at 85% 10%, rgba(226, 232, 240, 0.12), transparent 45%);
+    }
+
+    body[data-theme="berserk"] {
+      --bg: #0b0708;
+      --panel: rgba(24, 14, 17, 0.92);
+      --panel-2: rgba(36, 20, 24, 0.96);
+      --accent: #dc2626;
+      --accent-2: #d4af37;
+      --gold: #f3d27a;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(220, 38, 38, 0.28), transparent 48%),
+                 radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.16), transparent 45%);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg-grad), var(--bg);
+      padding: 14px 14px calc(104px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.25rem, 4.8vw, 1.8rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-dock {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .audio-status { flex: 1 1 240px; font-size: 0.84rem; color: #e2e8f0; }
+
+    .levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .lvl-btn {
+      min-height: var(--tap);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lvl-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255, 255, 255, 0.08); }
+    .lvl-btn.cleared { border-color: rgba(34, 197, 94, 0.65); color: #86efac; }
+
+    .task-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .task-dot {
+      flex: 0 0 44px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .task-dot.active { border-color: var(--accent); color: #fff; background: rgba(225, 29, 72, 0.25); }
+    .task-dot.ok { border-color: rgba(34, 197, 94, 0.6); color: #86efac; }
+    .task-dot.bad { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .scene-stage {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stage-title { font-size: 0.86rem; font-weight: 700; color: var(--gold); }
+    .stage-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .video-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 320px;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050609;
+      border: 1px solid var(--border);
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-note {
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(5, 6, 10, 0.82);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .badge.gold { color: var(--gold); border-color: rgba(229, 193, 88, 0.45); }
+
+    .prompt { font-size: clamp(1.02rem, 4vw, 1.24rem); font-weight: 700; line-height: 1.4; }
+
+    .scenes { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .scene {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .scene.correct { border-color: var(--ok); }
+    .scene.wrong { border-color: var(--bad); }
+
+    .scene-body { padding: 14px; display: grid; gap: 8px; }
+    .char { font-size: 0.82rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .quote { font-size: clamp(1.02rem, 4vw, 1.15rem); font-weight: 700; line-height: 1.38; overflow-wrap: anywhere; }
+    .ru { font-size: 0.92rem; color: #e2e8f0; background: rgba(0, 0, 0, 0.35); border-radius: 10px; padding: 9px 11px; }
+    .ru.hidden { filter: blur(6px); user-select: none; }
+
+    .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+
+    button {
+      min-height: var(--tap);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--gold); }
+    button.pick { border-color: var(--gold); color: var(--gold); background: rgba(229, 193, 88, 0.14); }
+    button.next { border-color: var(--ok); color: #bbf7d0; background: rgba(34, 197, 94, 0.16); }
+    button.danger { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; }
+    button.active { border-color: var(--gold); background: rgba(229, 193, 88, 0.22); }
+
+    .explain {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.42);
+      border-left: 4px solid var(--gold);
+      color: #f1f5f9;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .explain.show { display: block; }
+
+    .footer-bar {
+      position: sticky;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(10, 12, 18, 0.94);
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 760px) {
+      body { padding: 22px; }
+      .hud { display: flex; width: auto; gap: 8px; }
+      .pill { border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; }
+      .levels { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+      .card { padding: 22px; }
+      .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .footer-bar { position: static; background: transparent; border: none; padding: 0; display: flex; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body data-theme="deathnote">
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title" id="brandTitle">Death Note · Kira Quiz</h1>
+        <div class="brand-sub" id="brandSub">520 задач · Сцены Лайта EN/RU · Автосмена темы при каждом входе</div>
+      </div>
+      <div class="hud">
+        <div class="pill" id="lvlHud">Lv 1/10</div>
+        <div class="pill" id="taskHud">Задача 1/52</div>
+        <div class="pill" id="scoreHud">0 очков</div>
+        <div class="pill" id="masterHud">0/520</div>
+      </div>
+    </header>
+
+    <section class="audio-dock">
+      <div class="audio-status" id="audioStatus">Очередь: L's Theme → Onda Andar (нажми «Старт саундтрека» или коснись экрана)</div>
+      <button type="button" id="startScoreBtn">Старт саундтрека</button>
+      <button type="button" id="skipToOndaBtn">К Onda Andar</button>
+      <button type="button" id="switchThemeBtn">Сменить тему</button>
+      <button type="button" class="danger" id="stopAllBtn">Стоп</button>
+    </section>
+
+    <nav class="levels" id="levelsBar"></nav>
+    <div class="task-strip" id="taskStrip"></div>
+
+    <main class="card">
+      <div class="meta">
+        <div class="badges">
+          <span class="badge gold" id="themeBadge">Тема</span>
+          <span class="badge" id="modeBadge">Режим</span>
+        </div>
+        <button type="button" id="toggleRuBtn">Скрыть перевод</button>
+      </div>
+
+      <section class="scene-stage">
+        <div class="stage-top">
+          <div class="stage-title" id="stageTitle">Сцена из видео · Light Yagami</div>
+          <div class="stage-controls">
+            <button type="button" id="playEnVideoBtn">EN видео (video_1)</button>
+            <button type="button" id="playRuVideoBtn">RU видео (video_2)</button>
+          </div>
+        </div>
+        <div class="video-box">
+          <video id="sceneVideo" controls playsinline preload="metadata"></video>
+          <div class="video-note" id="videoNote">Положи video_1.mp4 и video_2.mp4 в папку ./video/ репозитория sss (или используй озвучку ниже)</div>
+        </div>
+      </section>
+
+      <div class="prompt" id="promptText"></div>
+      <div class="scenes" id="scenesGrid"></div>
+      <div class="explain" id="explainBox"></div>
+
+      <div class="footer-bar">
+        <button type="button" id="prevBtn">Назад</button>
+        <button type="button" class="next" id="nextBtn">Следующая задача</button>
+        <button type="button" class="danger" id="resetBtn">Сброс</button>
+      </div>
+    </main>
+  </div>
+
+  <audio id="bgAudio" preload="none"></audio>
+  <audio id="voiceAudio" preload="none"></audio>
+
+  <script>
+    const TRACKS = {
+      lTheme: './audio/l-theme.mp3',
+      ondaAndar: './audio/onda-andar-cachalot.mp3'
+    };
+
+    const VIDEO_CLIPS = {
+      en: { src: './video/video_1.mp4', label: 'EN · I will become the God of this new world' },
+      ru: { src: './video/video_2.mp4', label: 'RU · Я — Бог нового мира. В наши дни Кира — закон и порядок' }
+    };
+
+    const STORAGE_KEY = 'interestlang_kira_video_v1';
+    const LEVELS_COUNT = 10;
+    const TASKS_PER_LEVEL = 52;
+
+    const QUOTES = [
+      {
+        id: 'light-en-1', char: 'Light Yagami', role: 'EN Dub', theme: 'deathnote',
+        en: 'I will become the God of this new world.',
+        ru: 'Я стану Богом этого нового мира.',
+        voiceEn: { pitch: 0.96, rate: 0.98, hints: ['daniel', 'alex', 'david', 'male'] },
+        voiceRu: { pitch: 0.95, rate: 0.98, hints: ['ru', 'male'] }
+      },
+      {
+        id: 'light-en-2', char: 'Light Yagami', role: 'EN Dub', theme: 'deathnote',
+        en: 'Under the light of a new sun, the old world will be gone.',
+        ru: 'Под светом нового солнца старый мир исчезнет.',
+        voiceEn: { pitch: 0.95, rate: 0.96, hints: ['daniel', 'male'] },
+        voiceRu: { pitch: 0.94, rate: 0.97, hints: ['ru', 'male'] }
+      },
+      {
+        id: 'light-ru-1', char: 'Light Yagami', role: 'RU Dub', theme: 'deathnote',
+        en: 'In our days, Kira is law and order.',
+        ru: 'В наши дни Кира — закон и порядок.',
+        voiceEn: { pitch: 0.98, rate: 0.96, hints: ['alex', 'male'] },
+        voiceRu: { pitch: 0.96, rate: 0.96, hints: ['ru', 'male'] }
+      },
+      {
+        id: 'light-ru-2', char: 'Light Yagami', role: 'RU Dub', theme: 'deathnote',
+        en: 'I am the embodiment of justice and protector of the weak.',
+        ru: 'Я — воплощение справедливости и защитник всех слабых.',
+        voiceEn: { pitch: 0.97, rate: 0.95, hints: ['male'] },
+        voiceRu: { pitch: 0.95, rate: 0.95, hints: ['ru', 'male'] }
+      }
+    ];
+
+    const FAKE_SWAPS = [
+      ['God', 'Janitor'], ['new world', 'parking lot'], ['law and order', 'traffic fines'],
+      ['justice', 'accounting']
+    ];
+
+    function escapeXml(s) {
+      return String(s).replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
+
+    function clamp(n, min, max) {
+      const v = Number(n);
+      return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+    }
+
+    function pickVisitTheme() {
+      let next = 'deathnote';
+      try {
+        const prev = sessionStorage.getItem('interestlang_last_theme');
+        if (prev === 'deathnote') next = 'berserk';
+        else if (prev === 'berserk') next = 'deathnote';
+        else next = Math.random() < 0.5 ? 'deathnote' : 'berserk';
+        sessionStorage.setItem('interestlang_last_theme', next);
+      } catch {
+        next = Math.random() < 0.5 ? 'deathnote' : 'berserk';
+      }
+      return next;
+    }
+
+    let currentTheme = pickVisitTheme();
+
+    function applyTheme(theme) {
+      currentTheme = theme === 'berserk' ? 'berserk' : 'deathnote';
+      document.body.dataset.theme = currentTheme;
+      const isBerserk = currentTheme === 'berserk';
+      document.getElementById('brandTitle').textContent = isBerserk ? 'Berserk · Kira Scenes' : 'Death Note · Kira Quiz';
+      document.getElementById('brandSub').textContent = isBerserk
+        ? '520 задач · Сцены Лайта EN/RU · Оформление Берсерк'
+        : '520 задач · Сцены Лайта EN/RU · Оформление Тетрадь смерти';
+      document.getElementById('themeBadge').textContent = isBerserk ? 'Оформление: Берсерк' : 'Оформление: Тетрадь смерти';
+    }
+
+    const sceneVideo = document.getElementById('sceneVideo');
+    const videoNote = document.getElementById('videoNote');
+    const playEnVideoBtn = document.getElementById('playEnVideoBtn');
+    const playRuVideoBtn = document.getElementById('playRuVideoBtn');
+
+    function playSceneVideo(lang) {
+      const clip = VIDEO_CLIPS[lang] || VIDEO_CLIPS.en;
+      playEnVideoBtn.classList.toggle('active', lang === 'en');
+      playRuVideoBtn.classList.toggle('active', lang === 'ru');
+      document.getElementById('stageTitle').textContent = `Сцена из видео · ${clip.label}`;
+      videoNote.textContent = `Загрузка ${clip.src}...`;
+      sceneVideo.src = clip.src;
+      sceneVideo.onerror = () => {
+        videoNote.textContent = `Файл ${clip.src} не найден в репозитории sss — проверь путь ./video/`;
+      };
+      sceneVideo.onloadeddata = () => {
+        videoNote.textContent = clip.label;
+      };
+      sceneVideo.play().catch(() => {});
+    }
+
+    let audioCtx = null;
+    let synthTimer = null;
+    let stage = 'idle';
+    const bgAudio = document.getElementById('bgAudio');
+    const voiceAudio = document.getElementById('voiceAudio');
+
+    function ensureCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playNote(freq, dur, type = 'triangle', vol = 0.12) {
+      const ctx = ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(clamp(freq, 40, 6000), now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(clamp(vol, 0.001, 0.25), now + 0.02);
+      g.gain.linearRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function stopAudioChain() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      stage = 'idle';
+      try { bgAudio.pause(); bgAudio.currentTime = 0; } catch {}
+      document.getElementById('audioStatus').textContent = 'Саундтрек остановлен';
+    }
+
+    function startOndaAndar() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      stage = 'onda_andar';
+      document.getElementById('audioStatus').textContent = 'Играет: Onda Andar — Cachalot (#2016) / I’d Rather Sleep (фолбэк)';
+
+      const playSynthFallback = () => {
+        const arp = [220, 261.63, 329.63, 392, 329.63, 261.63, 293.66, 349.23];
+        let i = 0;
+        synthTimer = setInterval(() => {
+          playNote(arp[i % arp.length], 0.34, 'sine', 0.09);
+          if (i % 4 === 0) playNote(110, 0.55, 'triangle', 0.08);
+          i += 1;
+        }, 360);
+      };
+
+      if (TRACKS.ondaAndar) {
+        bgAudio.src = TRACKS.ondaAndar;
+        bgAudio.loop = true;
+        bgAudio.onerror = () => { bgAudio.onerror = null; playSynthFallback(); };
+        bgAudio.play().then(() => {
+          document.getElementById('audioStatus').textContent = 'MP3: Onda Andar — Cachalot (#2016)';
+        }).catch(() => playSynthFallback());
+        return;
+      }
+      playSynthFallback();
+    }
+
+    function startScoreChain() {
+      stopAudioChain();
+      stage = 'l_theme';
+      document.getElementById('audioStatus').textContent = '1/2: L’s Theme → затем Onda Andar';
+
+      const playLThemeSynth = () => {
+        const lNotes = [587.33, 880, 659.25, 523.25, 440, 587.33, 783.99, 659.25];
+        let step = 0;
+        synthTimer = setInterval(() => {
+          playNote(lNotes[step % lNotes.length], 0.48, 'triangle', 0.12);
+          step += 1;
+          if (step >= 16) startOndaAndar();
+        }, 460);
+      };
+
+      if (TRACKS.lTheme) {
+        bgAudio.loop = false;
+        bgAudio.src = TRACKS.lTheme;
+        bgAudio.onended = () => startOndaAndar();
+        bgAudio.onerror = () => { bgAudio.onerror = null; playLThemeSynth(); };
+        bgAudio.play().then(() => {
+          document.getElementById('audioStatus').textContent = 'MP3: L’s Theme → затем Onda Andar';
+        }).catch(() => playLThemeSynth());
+        return;
+      }
+      playLThemeSynth();
+    }
+
+    function speakTts(quoteObj, lang) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const isEn = lang === 'en';
+        const text = isEn ? quoteObj.en : quoteObj.ru;
+        const profile = isEn ? quoteObj.voiceEn : quoteObj.voiceRu;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = isEn ? 'en-US' : 'ru-RU';
+        const voices = speechSynthesis.getVoices().filter(v =>
+          v.lang && v.lang.toLowerCase().startsWith(isEn ? 'en' : 'ru')
+        );
+        if (voices.length) {
+          u.voice = voices.find(v => profile.hints.some(h => v.name.toLowerCase().includes(h))) || voices[0];
+        }
+        u.pitch = clamp(profile.pitch, 0.5, 2);
+        u.rate = clamp(profile.rate, 0.5, 2);
+        speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function speakDub(quoteObj, lang) {
+      const mp3Path = `./audio/${quoteObj.id}-${lang}.mp3`;
+      try {
+        voiceAudio.pause();
+        voiceAudio.src = mp3Path;
+        voiceAudio.play().then(() => {
+          document.getElementById('audioStatus').textContent = `Голос [MP3]: ${quoteObj.char} (${lang.toUpperCase()})`;
+        }).catch(() => {
+          document.getElementById('audioStatus').textContent = `Голос [TTS-фолбэк]: ${quoteObj.char} (${lang.toUpperCase()})`;
+          speakTts(quoteObj, lang);
+        });
+      } catch {
+        speakTts(quoteObj, lang);
+      }
+    }
+
+    function mutateFake(en, seed) {
+      for (const [a, b] of FAKE_SWAPS) {
+        if (new RegExp(`\\b${a}\\b`, 'i').test(en)) return en.replace(new RegExp(`\\b${a}\\b`, 'i'), b);
+      }
+      return `${en} (altered #${(seed % 9) + 1})`;
+    }
+
+    function buildTask(level, idx) {
+      const lvl = Math.floor(clamp(level, 1, LEVELS_COUNT));
+      const i = Math.floor(clamp(idx, 0, TASKS_PER_LEVEL - 1));
+      const seed = lvl * 97 + i * 13;
+      const baseA = QUOTES[seed % QUOTES.length];
+      const baseB = QUOTES[(seed + 2) % QUOTES.length];
+      const aIsTrue = (seed % 2) === 0;
+      const diff = lvl <= 3 ? 'База' : lvl <= 6 ? 'Средний' : lvl <= 8 ? 'Хард' : 'Kira';
+
+      return {
+        key: `${lvl}-${i}`,
+        level: lvl, idx: i,
+        mode: `${diff} · Сцена Лайта`,
+        prompt: 'Смотри сцену из видео (EN или RU) и выбери точную реплику Лайта.',
+        explain: aIsTrue
+          ? `Верно — Сцена A: «${baseA.ru}».`
+          : `Верно — Сцена B: «${baseB.ru}».`,
+        scenes: [
+          { id: 'A', base: baseA, en: aIsTrue ? baseA.en : mutateFake(baseA.en, seed), ru: aIsTrue ? baseA.ru : `Искажение: ${baseA.ru}`, isTrue: aIsTrue },
+          { id: 'B', base: baseB, en: !aIsTrue ? baseB.en : mutateFake(baseB.en, seed + 1), ru: !aIsTrue ? baseB.ru : `Искажение: ${baseB.ru}`, isTrue: !aIsTrue }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return { level: 1, task: 0, score: 0, hideRu: false, answers: {} };
+        return {
+          level: Math.floor(clamp(raw.level, 1, LEVELS_COUNT)),
+          task: Math.floor(clamp(raw.task, 0, TASKS_PER_LEVEL - 1)),
+          score: Math.max(0, Number(raw.score) || 0),
+          hideRu: Boolean(raw.hideRu),
+          answers: raw.answers && typeof raw.answers === 'object' ? raw.answers : {}
+        };
+      } catch {
+        return { level: 1, task: 0, score: 0, hideRu: false, answers: {} };
+      }
+    }
+
+    let state = loadState();
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+
+    function render() {
+      const levelsBar = document.getElementById('levelsBar');
+      levelsBar.innerHTML = '';
+      for (let l = 1; l <= LEVELS_COUNT; l++) {
+        const solved = Array.from({ length: TASKS_PER_LEVEL }, (_, i) => state.answers[`${l}-${i}`]?.ok).filter(Boolean).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lvl-btn' + (l === state.level ? ' active' : '') + (solved === TASKS_PER_LEVEL ? ' cleared' : '');
+        b.textContent = `Lv.${l}`;
+        b.onclick = () => { state.level = l; state.task = 0; save(); render(); };
+        levelsBar.appendChild(b);
+      }
+
+      const strip = document.getElementById('taskStrip');
+      strip.innerHTML = '';
+      for (let i = 0; i < TASKS_PER_LEVEL; i++) {
+        const ans = state.answers[`${state.level}-${i}`];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'task-dot' + (i === state.task ? ' active' : ans ? (ans.ok ? ' ok' : ' bad') : '');
+        b.textContent = String(i + 1);
+        b.onclick = () => { state.task = i; save(); render(); };
+        strip.appendChild(b);
+      }
+
+      const t = buildTask(state.level, state.task);
+      const ans = state.answers[t.key];
+      document.getElementById('modeBadge').textContent = t.mode;
+      document.getElementById('promptText').textContent = t.prompt;
+      document.getElementById('toggleRuBtn').textContent = state.hideRu ? 'Показать перевод' : 'Скрыть перевод';
+
+      // Подставляем сцену из видео в текущий тест (без автовоспроизведения до клика)
+      const defaultLang = (state.task % 2 === 0) ? 'en' : 'ru';
+      const clip = VIDEO_CLIPS[defaultLang];
+      playEnVideoBtn.classList.toggle('active', defaultLang === 'en');
+      playRuVideoBtn.classList.toggle('active', defaultLang === 'ru');
+      document.getElementById('stageTitle').textContent = `Сцена из видео · ${clip.label}`;
+      if (!sceneVideo.getAttribute('src')) {
+        sceneVideo.src = clip.src;
+        videoNote.textContent = clip.label;
+      }
+
+      const grid = document.getElementById('scenesGrid');
+      grid.innerHTML = '';
+      t.scenes.forEach(s => {
+        const sec = document.createElement('article');
+        sec.className = 'scene' + (ans ? (s.isTrue ? ' correct' : ans.picked === s.id ? ' wrong' : '') : '');
+        sec.innerHTML = `
+          <div class="scene-body">
+            <div class="char">${escapeXml(s.base.char)} · ${escapeXml(s.base.role)} · Сцена ${s.id}</div>
+            <div class="quote">«${escapeXml(s.en)}»</div>
+            <div class="ru ${state.hideRu ? 'hidden' : ''}">${escapeXml(s.ru)}</div>
+            <div class="actions">
+              <button type="button" class="pick" data-pick="${s.id}">Выбрать</button>
+              <button type="button" data-en="${s.id}">EN голос</button>
+              <button type="button" data-ru="${s.id}">RU голос</button>
+            </div>
+          </div>
+        `;
+        sec.querySelector('[data-en]').onclick = () => speakDub({ ...s.base, en: s.en }, 'en');
+        sec.querySelector('[data-ru]').onclick = () => speakDub({ ...s.base, ru: s.ru }, 'ru');
+        sec.querySelector('[data-pick]').onclick = () => {
+          const ok = s.isTrue;
+          if (!state.answers[t.key]) {
+            state.answers[t.key] = { picked: s.id, ok };
+            if (ok) state.score += state.level * 5;
+          } else {
+            state.answers[t.key].picked = s.id;
+          }
+          save(); render();
+        };
+        grid.appendChild(sec);
+      });
+
+      const exp = document.getElementById('explainBox');
+      if (ans) { exp.textContent = `${ans.ok ? 'Верно!' : 'Ошибка.'} ${t.explain}`; exp.classList.add('show'); }
+      else { exp.classList.remove('show'); }
+
+      const totalSolved = Object.values(state.answers).filter(a => a && a.ok).length;
+      document.getElementById('lvlHud').textContent = `Lv ${state.level}/10`;
+      document.getElementById('taskHud').textContent = `Задача ${state.task + 1}/${TASKS_PER_LEVEL}`;
+      document.getElementById('scoreHud').textContent = `${state.score} очков`;
+      document.getElementById('masterHud').textContent = `${totalSolved}/${LEVELS_COUNT * TASKS_PER_LEVEL}`;
+    }
+
+    playEnVideoBtn.onclick = () => playSceneVideo('en');
+    playRuVideoBtn.onclick = () => playSceneVideo('ru');
+    document.getElementById('startScoreBtn').onclick = () => startScoreChain();
+    document.getElementById('skipToOndaBtn').onclick = () => startOndaAndar();
+    document.getElementById('switchThemeBtn').onclick = () => applyTheme(currentTheme === 'deathnote' ? 'berserk' : 'deathnote');
+    document.getElementById('stopAllBtn').onclick = () => {
+      stopAudioChain();
+      try { voiceAudio.pause(); sceneVideo.pause(); } catch {}
+      if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch {} }
+    };
+    document.getElementById('toggleRuBtn').onclick = () => { state.hideRu = !state.hideRu; save(); render(); };
+    document.getElementById('prevBtn').onclick = () => {
+      if (state.task > 0) state.task -= 1;
+      else if (state.level > 1) { state.level -= 1; state.task = TASKS_PER_LEVEL - 1; }
+      save(); render();
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      if (state.task < TASKS_PER_LEVEL - 1) state.task += 1;
+      else if (state.level < LEVELS_COUNT) { state.level += 1; state.task = 0; }
+      save(); render();
+    };
+    document.getElementById('resetBtn').onclick = () => {
+      stopAudioChain();
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      state = { level: 1, task: 0, score: 0, hideRu: false, answers: {} };
+      render();
+    };
+
+    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+    applyTheme(currentTheme);
+    render();
+    document.addEventListener('pointerdown', () => {
+      if (stage === 'idle') startScoreChain();
+    }, { once: true });
+  </script>
+</body>
+</html>
